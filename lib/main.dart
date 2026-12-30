@@ -30,9 +30,11 @@ class SleepApp extends StatefulWidget {
 }
 
 class _SleepAppState extends State<SleepApp> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
   late final Timer _timer;
   late final AppLifecycleListener _lifecycle;
   ThemeMode? _mode;
+  bool _alarmDialogOpen = false;
 
   @override
   void initState() {
@@ -40,10 +42,41 @@ class _SleepAppState extends State<SleepApp> {
     // Untuk mode otomatis: cek tiap menit dan saat aplikasi dibuka lagi.
     _timer = Timer.periodic(const Duration(minutes: 1), (_) => _refresh());
     _lifecycle = AppLifecycleListener(onResume: _refresh);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkRingingAlarm());
   }
 
   void _refresh() {
     if (themeController.mode != _mode) setState(() {});
+    _checkRingingAlarm();
+  }
+
+  Future<void> _checkRingingAlarm() async {
+    if (_alarmDialogOpen || !NotificationService.isAndroid) return;
+    if (!await NotificationService.isRinging()) return;
+    final ctx = _navigatorKey.currentContext;
+    if (ctx == null || !ctx.mounted) return;
+    _alarmDialogOpen = true;
+    await showDialog<void>(
+      context: ctx,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        icon: const Icon(Icons.alarm, size: 36),
+        title: const Text('Alarm Tidur'),
+        content: const Text(
+          'Waktunya tidur! Ketuk Matikan Alarm untuk berhenti.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () async {
+              await NotificationService.stopAlarm();
+              if (dialogContext.mounted) Navigator.pop(dialogContext);
+            },
+            child: const Text('Matikan Alarm'),
+          ),
+        ],
+      ),
+    );
+    _alarmDialogOpen = false;
   }
 
   @override
@@ -55,13 +88,50 @@ class _SleepAppState extends State<SleepApp> {
 
   ThemeData _theme(Brightness brightness) {
     final light = brightness == Brightness.light;
+    final scheme = ColorScheme.fromSeed(
+      seedColor: const Color(0xFF3949AB),
+      brightness: brightness,
+      primary: light ? const Color(0xFF3949AB) : const Color(0xFF8C9EFF),
+      secondary: Color(light ? 0xFFFF6F00 : 0xFFFFB74D),
+    );
+    final surfaceBg = light ? const Color(0xFFF4F6FB) : const Color(0xFF0E1220);
+    final cardBg = light ? Colors.white : const Color(0xFF171D30);
     return ThemeData(
       useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xFF3949AB),
-        brightness: brightness,
-        primary: light ? const Color(0xFF3949AB) : null,
-        secondary: Color(light ? 0xFFFF6F00 : 0xFFFFB74D),
+      colorScheme: scheme,
+      scaffoldBackgroundColor: surfaceBg,
+      appBarTheme: AppBarTheme(
+        backgroundColor: surfaceBg,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        titleTextStyle: TextStyle(
+          color: scheme.onSurface,
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: cardBg,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(
+            color: scheme.outlineVariant.withValues(alpha: light ? 0.5 : 0.25),
+          ),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(48),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
@@ -73,6 +143,7 @@ class _SleepAppState extends State<SleepApp> {
       builder: (context, _) {
         _mode = themeController.mode;
         return MaterialApp(
+          navigatorKey: _navigatorKey,
           title: 'Pencatat Tidur',
           debugShowCheckedModeBanner: false,
           theme: _theme(Brightness.light),

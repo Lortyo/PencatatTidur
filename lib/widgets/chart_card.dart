@@ -19,14 +19,45 @@ class ChartCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Durasi Tidur',
-                style: Theme.of(context).textTheme.titleMedium),
+            Row(
+              children: [
+                Icon(Icons.insights_rounded, size: 20, color: scheme.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Durasi Tidur',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.primaryContainer.withValues(alpha: 0.6),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    'Target ${targetHours.round()}j',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: scheme.onPrimaryContainer,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 24),
             SleepChart(records: records, targetHours: targetHours),
             const Divider(height: 24),
@@ -35,14 +66,14 @@ class ChartCard extends StatelessWidget {
                 Expanded(
                   child: TextButton.icon(
                     onPressed: onDetail,
-                    icon: const Icon(Icons.bar_chart),
+                    icon: const Icon(Icons.bar_chart_rounded),
                     label: const Text('Grafik Detail'),
                   ),
                 ),
                 Expanded(
                   child: TextButton.icon(
                     onPressed: onHistory,
-                    icon: const Icon(Icons.history),
+                    icon: const Icon(Icons.history_rounded),
                     label: const Text('Lihat Semua'),
                   ),
                 ),

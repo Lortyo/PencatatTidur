@@ -48,6 +48,8 @@ class HistoryPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final time = DateFormat('HH:mm');
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Riwayat Tidur')),
       body: ListenableBuilder(
@@ -55,42 +57,83 @@ class HistoryPage extends StatelessWidget {
         builder: (context, _) {
           final records = controller.records;
           if (records.isEmpty) {
-            return const Center(child: Text('Belum ada catatan tidur'));
-          }
-          return ListView.separated(
-            itemCount: records.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (context, index) {
-              final record = records[index];
-              return ListTile(
-                onTap: () => _edit(context, record),
-                title: Text(formatDate(record.date)),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      '${formatDuration(record.durationMinutes)}  •  '
-                      '${time.format(record.bedtime)} - '
-                      '${time.format(record.waketime)}',
+                    Icon(
+                      Icons.history_toggle_off_rounded,
+                      size: 48,
+                      color: scheme.primary,
                     ),
-                    Row(
-                      children: [
-                        for (var i = 1; i <= 5; i++)
-                          Icon(
-                            i <= record.quality
-                                ? Icons.star
-                                : Icons.star_border,
-                            size: 18,
-                            color: Theme.of(context).colorScheme.secondary,
-                          ),
-                      ],
-                    ),
+                    const SizedBox(height: 12),
+                    const Text('Belum ada catatan tidur'),
                   ],
                 ),
-                trailing: IconButton(
-                  tooltip: 'Hapus',
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () => _delete(context, record),
+              ),
+            );
+          }
+          return ListView.separated(
+            padding: const EdgeInsets.all(16),
+            itemCount: records.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
+            itemBuilder: (context, index) {
+              final record = records[index];
+              return Card(
+                child: ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 6,
+                  ),
+                  onTap: () => _edit(context, record),
+                  leading: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer.withValues(alpha: 0.6),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(Icons.bedtime_rounded, color: scheme.primary),
+                  ),
+                  title: Text(
+                    formatDate(record.date),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 4),
+                      Text(
+                        '${formatDuration(record.durationMinutes)}  •  '
+                        '${time.format(record.bedtime)} - '
+                        '${time.format(record.waketime)}',
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          for (var i = 1; i <= 5; i++)
+                            Icon(
+                              i <= record.quality
+                                  ? Icons.star_rounded
+                                  : Icons.star_border_rounded,
+                              size: 18,
+                              color: scheme.secondary,
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  trailing: IconButton(
+                    tooltip: 'Hapus',
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () => _delete(context, record),
+                  ),
                 ),
               );
             },

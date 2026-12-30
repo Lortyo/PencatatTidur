@@ -21,7 +21,7 @@ void main() {
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     expect(find.text('Target kamu: 7 jam per malam'), findsOneWidget);
-    expect(find.text('Pengingat pada 22:00'), findsOneWidget);
+    expect(find.text('Alarm berbunyi setiap hari pada 22:00'), findsOneWidget);
 
     await tester.tap(find.text('Simpan'));
     await tester.pumpAndSettle();

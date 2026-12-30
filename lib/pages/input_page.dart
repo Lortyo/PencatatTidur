@@ -135,18 +135,47 @@ class _InputPageState extends State<InputPage> {
   }
 
   Widget _field(IconData icon, String label, String value, VoidCallback onTap) {
-    return Card(
-      child: ListTile(
-        leading: Icon(icon),
-        title: Text(label),
-        trailing: Text(value, style: Theme.of(context).textTheme.titleMedium),
-        onTap: onTap,
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Card(
+        child: ListTile(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          leading: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: scheme.primaryContainer.withValues(alpha: 0.6),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: scheme.primary),
+          ),
+          title: Text(label),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                value,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(width: 4),
+              Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
+            ],
+          ),
+          onTap: onTap,
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final bed = _bed;
     final wake = _wake;
     var duration = '-';
@@ -164,53 +193,93 @@ class _InputPageState extends State<InputPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _field(Icons.event, 'Tanggal', formatDate(_date), _pickDate),
+            _field(Icons.event_rounded, 'Tanggal', formatDate(_date), _pickDate),
             _field(
-              Icons.bedtime,
+              Icons.bedtime_rounded,
               'Jam Tidur',
               bed?.format(context) ?? 'Pilih',
               () => _pickTime(isBed: true),
             ),
             _field(
-              Icons.wb_sunny,
+              Icons.wb_sunny_rounded,
               'Jam Bangun',
               wake?.format(context) ?? 'Pilih',
               () => _pickTime(isBed: false),
             ),
-            const SizedBox(height: 16),
-            Text(
-              'Durasi: $duration',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 16),
-            const Text('Kualitas tidur', textAlign: TextAlign.center),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var i = 1; i <= 5; i++)
-                  IconButton(
-                    key: Key('star$i'),
-                    tooltip: '$i bintang',
-                    iconSize: 36,
-                    color: Theme.of(context).colorScheme.secondary,
-                    icon: Icon(i <= _quality ? Icons.star : Icons.star_border),
-                    onPressed: () => setState(() => _quality = i),
+            const SizedBox(height: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+              decoration: BoxDecoration(
+                color: scheme.primaryContainer.withValues(alpha: 0.45),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.timelapse_rounded, color: scheme.primary),
+                  const SizedBox(width: 10),
+                  Text(
+                    'Durasi: $duration',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: scheme.onPrimaryContainer,
+                    ),
                   ),
-              ],
+                ],
+              ),
             ),
-            if (_error != null)
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+                child: Column(
+                  children: [
+                    Text(
+                      'Kualitas tidur',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (var i = 1; i <= 5; i++)
+                          IconButton(
+                            key: Key('star$i'),
+                            tooltip: '$i bintang',
+                            iconSize: 36,
+                            color: scheme.secondary,
+                            icon: Icon(
+                              i <= _quality
+                                  ? Icons.star_rounded
+                                  : Icons.star_border_rounded,
+                            ),
+                            onPressed: () => setState(() => _quality = i),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 10),
               Text(
                 _error!,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+                style: TextStyle(color: scheme.error),
               ),
-            const SizedBox(height: 16),
+            ],
+            const SizedBox(height: 20),
             FilledButton(
               key: const Key('saveButton'),
               onPressed: _save,
               child: const Text('Simpan'),
             ),
+            const SizedBox(height: 4),
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: const Text('Batal'),
